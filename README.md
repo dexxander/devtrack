@@ -28,6 +28,16 @@ npm run dev
 
 Open the local URL printed by Vite. Build the production app with `npm run build`, or preview it with `npm run preview`. If the environment variables are missing, the app shows a setup message instead of trying to access the database.
 
+## Deploy with GitHub and Vercel
+
+1. Push this repository to GitHub. Confirm `.env.local` is ignored with `git check-ignore .env.local`; commit `.env.example`, never a real `.env` file.
+2. In Vercel, choose **Add New → Project**, import the GitHub repository, and keep the project root at the repository root. Vercel detects Vite; use `npm run build` as the build command and `dist` as the output directory. The committed `pnpm-lock.yaml` lets Vercel select pnpm for dependency installation.
+3. In **Project Settings → Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Production and Preview (and Development if desired). These must be the project URL and public publishable/anon key; do not add a service-role key. Redeploy after changing environment variables because Vite embeds public `VITE_` values into the build.
+4. In Supabase **Authentication → URL Configuration**, set the Site URL to the production Vercel domain and add the production domain plus any preview domains you will use to the allowed redirect URLs. Keep Email enabled.
+5. Deploy. `/` opens the dashboard after login and `/tasks` opens the task list. `vercel.json` rewrites `/tasks` to the Vite entry document, while the app reads the path and restores the correct view after refresh.
+
+Before sharing a deployment, verify both the production deployment's `/` and `/tasks` URLs and sign in with a test account. Vercel variables are configured in the project dashboard; they are not committed to this repository.
+
 ## Authentication and data security
 
 Email/password registration and sign-in use Supabase Auth. The Supabase client persists and restores the auth session; the dashboard is rendered only when a session exists. Signing out clears the current task view.
@@ -48,4 +58,5 @@ src/
 supabase/
   schema.sql    SQL Editor-ready table, indexes, grants, and RLS policies
 .env.example   Supabase browser configuration template
+vercel.json    SPA route rewrite for Vercel
 ```
