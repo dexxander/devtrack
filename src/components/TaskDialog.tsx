@@ -11,7 +11,7 @@ export function TaskDialog({ task, onClose, onSave }: TaskDialogProps) {
   const [error, setError] = useState('')
   useEffect(() => { const fn = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose() }; window.addEventListener('keydown', fn); return () => window.removeEventListener('keydown', fn) }, [onClose])
   const change = (key: keyof TaskInput, value: string) => setForm((current) => ({ ...current, [key]: value }))
-  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); setSaving(true); try { await onSave(form); onClose() } catch { setError('Could not save this task. Please try again.') } finally { setSaving(false) } }
+  const submit = async (event: React.FormEvent) => { event.preventDefault(); setError(''); setSaving(true); try { await onSave(form); onClose() } catch (saveError) { setError(saveError instanceof Error ? saveError.message : 'Could not save this task. Please try again.') } finally { setSaving(false) } }
   return <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}><form className="dialog" onSubmit={submit}>
     <div className="dialog-head"><div><span className="eyebrow">TASK DETAILS</span><h2>{task ? 'Edit task' : 'Create a task'}</h2><p>Keep your next step clear and actionable.</p></div><button className="icon-button" type="button" aria-label="Close dialog" onClick={onClose}><X size={18} /></button></div>
     <label className="field">Task name<input autoFocus required maxLength={100} placeholder="e.g. Prepare launch checklist" value={form.title} onChange={(e) => change('title', e.target.value)} /></label>
