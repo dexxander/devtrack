@@ -1,4 +1,4 @@
-# DevTrack
+# DevTrack (Interview Projects)
 
 A responsive React and TypeScript task manager built with Vite, Tailwind CSS, Lucide React, and Supabase. Authentication protects the dashboard, and task records are stored in Supabase PostgreSQL under row level security. No local sample or mock records are used.
 
