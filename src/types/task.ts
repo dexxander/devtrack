@@ -8,6 +8,7 @@ export interface Task {
   priority: TaskPriority;
   status: TaskStatus;
   dueDate: string;
+  isFavorite: boolean;
   createdAt: string;
 }
 

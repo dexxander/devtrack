@@ -13,6 +13,7 @@ const blank: TaskInput = {
   priority: "Medium",
   status: "Pending",
   dueDate: "",
+  isFavorite: false,
 };
 
 export function TaskDialog({ task, onClose, onSave }: TaskDialogProps) {
@@ -24,6 +25,7 @@ export function TaskDialog({ task, onClose, onSave }: TaskDialogProps) {
           priority: task.priority,
           status: task.status,
           dueDate: task.dueDate,
+          isFavorite: task.isFavorite,
         }
       : blank,
   );
