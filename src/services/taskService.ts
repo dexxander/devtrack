@@ -9,6 +9,7 @@ interface TaskRow {
   priority: TaskPriority;
   status: TaskStatus;
   due_date: string | null;
+  is_favorite: boolean;
   created_at: string;
 }
 
@@ -36,6 +37,7 @@ function fromRow(row: TaskRow): Task {
     priority: row.priority,
     status: row.status,
     dueDate: row.due_date ?? "",
+    isFavorite: row.is_favorite,
     createdAt: row.created_at,
   };
 }
@@ -47,6 +49,7 @@ function toRow(input: TaskInput) {
     priority: input.priority,
     status: input.status,
     due_date: input.dueDate || null,
+    is_favorite: input.isFavorite,
   };
 }
 
