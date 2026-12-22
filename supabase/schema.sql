@@ -9,6 +9,7 @@ create table if not exists public.tasks (
   priority text not null default 'Medium' check (priority in ('Low', 'Medium', 'High')),
   status text not null default 'Pending' check (status in ('Pending', 'In Progress', 'Completed')),
   due_date date,
+  is_favorite boolean not null default false,
   created_at timestamptz not null default now()
 );
 
