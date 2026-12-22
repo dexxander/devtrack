@@ -4,8 +4,28 @@ A responsive React and TypeScript task manager built with Vite, Tailwind CSS, Lu
 
 ## Supabase setup
 
+### Fresh installation
+
+For new installations, use the updated database schema
+included in this repository.
+
 1. Create a project at [supabase.com/dashboard](https://supabase.com/dashboard).
-2. In the project dashboard, open **SQL Editor**, create a query, paste the contents of [`supabase/schema.sql`](supabase/schema.sql), and run it. This creates the `public.tasks` table, checks, indexes, grants, and per-user RLS policies. It is safe to run again.
+
+2. In the project dashboard, open **SQL Editor**, create
+   a new query, paste the complete contents of
+   [`supabase/schema.sql`](supabase/schema.sql), and run it.
+
+   The schema creates the `public.tasks` table, indexes,
+   constraints, grants, and per-user Row Level Security
+   (RLS) policies.
+
+   Under CR-DT-001, the task table includes the
+   `is_favorite` Boolean column with a default value
+   of `false`. This allows favourite status to be stored
+   independently of task priority and status.
+
+   A separate migration is unnecessary for a fresh
+   installation using this updated schema.
 3. In **Authentication → Providers**, enable Email. Choose whether new users must confirm their email. If confirmation is enabled, add the local app URL (usually `http://localhost:5173`) to the allowed redirect URLs if your project requires it.
 4. In **Project Settings → API**, copy the Project URL and the publishable key (or legacy anon key). Do not use a `service_role` key in the frontend.
 5. Copy `.env.example` to `.env.local` and fill in the values:
@@ -16,6 +36,135 @@ A responsive React and TypeScript task manager built with Vite, Tailwind CSS, Lu
    ```
 
    These are public client settings; database access is restricted by RLS. Keep service-role credentials server-side and never put them in a `VITE_` variable.
+
+### Upgrading an existing database (CR-DT-001)
+
+Existing DevTrack v1.0 installations require a database
+migration to support Task Favourites.
+
+Running the updated `schema.sql` alone will not add
+the new column to an existing table because
+`CREATE TABLE IF NOT EXISTS` skips table creation
+when the table already exists.
+
+#### Migration procedure
+
+1. Back up the existing database before applying changes.
+
+2. Open the Supabase project dashboard.
+
+3. Navigate to **SQL Editor**.
+
+4. Create a new SQL query.
+
+5. Open the following migration file:
+
+   [`20261222000100_add_task_favorite.sql`](supabase/migrations/20261222000100_add_task_favorite.sql)
+
+6. Copy the complete migration script into the SQL Editor.
+
+7. Execute the migration and confirm successful execution.
+
+The migration applies the following database modification:
+
+```sql
+ALTER TABLE public.tasks
+ADD COLUMN IF NOT EXISTS is_favorite
+BOOLEAN NOT NULL DEFAULT FALSE;
+```
+
+This migration introduces persistent favourite status
+for task records. Existing tasks receive a default
+value of `false` when the column is introduced.
+
+The migration does not modify existing task IDs,
+ownership relationships, task attributes, indexes
+or Row Level Security policies.
+
+The database migration must be applied before deploying
+the updated application client.
+
+#### Database verification
+
+After applying the migration, execute the following
+query in the Supabase SQL Editor:
+
+```sql
+SELECT
+    column_name,
+    data_type,
+    is_nullable,
+    column_default
+FROM information_schema.columns
+WHERE table_schema = 'public'
+  AND table_name = 'tasks'
+  AND column_name = 'is_favorite';
+```
+
+Expected column configuration:
+
+| Property | Expected value |
+| -------- | -------------- |
+| Column name | is_favorite |
+| Data type | boolean |
+| Nullable | NO |
+| Default value | false |
+
+Verify the favourite status of existing tasks immediately
+after the first migration using:
+
+```sql
+SELECT
+    COUNT(*) AS total_tasks,
+    COUNT(*) FILTER (
+        WHERE is_favorite = FALSE
+    ) AS unmarked_tasks,
+    COUNT(*) FILTER (
+        WHERE is_favorite = TRUE
+    ) AS favourite_tasks
+FROM public.tasks;
+```
+
+Before any user marks a task as a favourite, the number
+of unmarked tasks should equal the total number of tasks.
+
+Compare the task count, IDs, owners and original task
+values against the pre-migration records.
+
+Confirm that existing Row Level Security policies
+remain active and that users retain access only
+to their own tasks.
+
+#### Rollback procedure
+
+If the upgraded application experiences unexpected
+behaviour after deployment, perform the following
+recovery procedure:
+
+1. Stop the deployment of the updated application.
+
+2. Restore the application client from the verified
+   DevTrack v1.0 release baseline.
+
+3. Retain the `is_favorite` column in the database.
+
+4. Verify that existing tasks can still be created,
+   viewed, edited and deleted.
+
+5. Confirm that existing task records, ownership
+   relationships and stored favourite values
+   remain intact.
+
+6. Record the failure and complete corrective
+   testing before attempting redeployment.
+
+The original v1.0 application does not depend on the
+`is_favorite` column. Retaining the column supports
+backward compatibility and avoids unnecessary loss
+of favourite data.
+
+The original v1.0 release tag must remain unchanged
+to preserve the verified configuration baseline.
 
 ## Run locally
 
@@ -56,7 +205,10 @@ src/
   main.tsx      React entry point
   styles.css    Tailwind directives and responsive dashboard styles
 supabase/
-  schema.sql    SQL Editor-ready table, indexes, grants, and RLS policies
+  schema.sql    Database schema for fresh installations
+  migrations/
+    20261222000100_add_task_favorite.sql
+                CR-DT-001 favourite column migration for existing databases
 .env.example   Supabase browser configuration template
 vercel.json    SPA route rewrite for Vercel
 ```
