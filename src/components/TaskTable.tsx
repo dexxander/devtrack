@@ -4,6 +4,7 @@ import {
   ArrowUpDown,
   CalendarDays,
   MoreHorizontal,
+  Star,
   Trash2,
 } from "lucide-react";
 import { useState } from "react";
@@ -84,6 +85,16 @@ export function TaskTable({
                   <div>
                     <strong>{task.title}</strong>
                     {task.description && <small>{task.description}</small>}
+                    {task.isFavorite && (
+                      <span className="favorite-marker">
+                        <Star
+                          size={11}
+                          fill="currentColor"
+                          aria-hidden="true"
+                        />
+                        Favourite
+                      </span>
+                    )}
                   </div>
                 </div>
               </td>

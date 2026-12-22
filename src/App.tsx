@@ -62,6 +62,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All statuses");
   const [priorityFilter, setPriorityFilter] = useState("All priorities");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [sort, setSort] = useState<"createdAt" | "dueDate">("createdAt");
   const [direction, setDirection] = useState<"asc" | "desc">("desc");
 
@@ -115,6 +116,7 @@ export default function App() {
     }
   };
   useEffect(() => {
+    setFavoritesOnly(false);
     if (session) {
       setLoading(true);
       void refresh();
@@ -137,14 +139,23 @@ export default function App() {
             task.title.toLowerCase().includes(query.toLowerCase()) &&
             (statusFilter === "All statuses" || task.status === statusFilter) &&
             (priorityFilter === "All priorities" ||
-              task.priority === priorityFilter),
+              task.priority === priorityFilter) &&
+            (!favoritesOnly || task.isFavorite),
         )
         .sort((a, b) =>
           direction === "desc"
             ? b[sort].localeCompare(a[sort])
             : a[sort].localeCompare(b[sort]),
         ),
-    [tasks, query, statusFilter, priorityFilter, sort, direction],
+    [
+      tasks,
+      query,
+      statusFilter,
+      priorityFilter,
+      favoritesOnly,
+      sort,
+      direction,
+    ],
   );
   const saveTask = async (input: TaskInput) => {
     if (dialog.task) await taskService.update(dialog.task.id, input);
@@ -439,6 +450,14 @@ export default function App() {
                       <option>Medium</option>
                       <option>High</option>
                     </select>
+                    <label className="favorite-filter">
+                      <input
+                        type="checkbox"
+                        checked={favoritesOnly}
+                        onChange={(e) => setFavoritesOnly(e.target.checked)}
+                      />
+                      Favourites only
+                    </label>
                   </div>
                 </div>
                 {loading ? (

@@ -133,6 +133,17 @@ export function TaskDialog({ task, onClose, onSave }: TaskDialogProps) {
             onChange={(e) => change("dueDate", e.target.value)}
           />
         </label>
+        <label className="favorite-field">
+          <input
+            type="checkbox"
+            checked={form.isFavorite}
+            onChange={(e) => {
+              const isFavorite = e.target.checked;
+              setForm((current) => ({ ...current, isFavorite }));
+            }}
+          />
+          Favourite
+        </label>
         {error && <p className="form-error">{error}</p>}
         <div className="dialog-actions">
           <button className="button secondary" type="button" onClick={onClose}>
