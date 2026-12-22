@@ -51,11 +51,24 @@ when the table already exists.
 
 1. Back up the existing database before applying changes.
 
-2. Open the Supabase project dashboard.
+2. Before applying the migration, open **SQL Editor** in the Supabase
+   project dashboard. Run this query and save the results privately as
+   a CSV. Record the total task count and include all rows in the export.
 
-3. Navigate to **SQL Editor**.
+   ```sql
+   SELECT COUNT(*) OVER () AS total_tasks,
+          id, user_id, title, description, priority, status, due_date, created_at
+   FROM public.tasks
+   ORDER BY id;
+   ```
 
-4. Create a new SQL query.
+   If the query returns no rows, record zero tasks. Use a populated test
+   database to verify that the migration preserves existing records.
+
+3. Keep the original export for comparison. Do not commit it or post it
+   on GitHub because it contains task details and account identifiers.
+
+4. Create a new SQL query in the same project.
 
 5. Open the following migration file:
 
@@ -128,8 +141,11 @@ FROM public.tasks;
 Before any user marks a task as a favourite, the number
 of unmarked tasks should equal the total number of tasks.
 
-Compare the task count, IDs, owners and original task
-values against the pre-migration records.
+Run the query from step 2 again using the same database role. Compare
+the count and each row by ID with the original export. Check for missing
+or added IDs, changed owners and changes to any original task field.
+On a populated test database, run the migration a second time and
+repeat the checks. Existing favourite values should also stay unchanged.
 
 Confirm that existing Row Level Security policies
 remain active and that users retain access only
