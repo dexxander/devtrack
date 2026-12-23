@@ -1,4 +1,4 @@
-# DevTrack (Interview Projects)
+﻿# DevTrack (Interview Projects)
 
 A responsive React and TypeScript task manager built with Vite, Tailwind CSS, Lucide React, and Supabase. Authentication protects the dashboard, and task records are stored in Supabase PostgreSQL under row level security. No local sample or mock records are used.
 
@@ -26,8 +26,8 @@ included in this repository.
 
    A separate migration is unnecessary for a fresh
    installation using this updated schema.
-3. In **Authentication → Providers**, enable Email. Choose whether new users must confirm their email. If confirmation is enabled, add the local app URL (usually `http://localhost:5173`) to the allowed redirect URLs if your project requires it.
-4. In **Project Settings → API**, copy the Project URL and the publishable key (or legacy anon key). Do not use a `service_role` key in the frontend.
+3. In **Authentication â†’ Providers**, enable Email. Choose whether new users must confirm their email. If confirmation is enabled, add the local app URL (usually `http://localhost:5173`) to the allowed redirect URLs if your project requires it.
+4. In **Project Settings â†’ API**, copy the Project URL and the publishable key (or legacy anon key). Do not use a `service_role` key in the frontend.
 5. Copy `.env.example` to `.env.local` and fill in the values:
 
    ```env
@@ -184,21 +184,24 @@ to preserve the verified configuration baseline.
 
 ## Run locally
 
-Install Node.js (including npm), then run:
+Install Node.js and pnpm, then run:
 
 ```sh
-npm install
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
+pnpm run build
+pnpm run preview
+
 ```
 
-Open the local URL printed by Vite. Build the production app with `npm run build`, or preview it with `npm run preview`. If the environment variables are missing, the app shows a setup message instead of trying to access the database.
+Open the local URL printed by Vite. Build the production app with `pnpm run build`, or preview it with `pnpm run preview`. If the environment variables are missing, the app shows a setup message instead of trying to access the database.
 
 ## Deploy with GitHub and Vercel
 
 1. Push this repository to GitHub. Confirm `.env.local` is ignored with `git check-ignore .env.local`; commit `.env.example`, never a real `.env` file.
-2. In Vercel, choose **Add New → Project**, import the GitHub repository, and keep the project root at the repository root. Vercel detects Vite; use `npm run build` as the build command and `dist` as the output directory. The committed `pnpm-lock.yaml` lets Vercel select pnpm for dependency installation.
-3. In **Project Settings → Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Production and Preview (and Development if desired). These must be the project URL and public publishable/anon key; do not add a service-role key. Redeploy after changing environment variables because Vite embeds public `VITE_` values into the build.
-4. In Supabase **Authentication → URL Configuration**, set the Site URL to the production Vercel domain and add the production domain plus any preview domains you will use to the allowed redirect URLs. Keep Email enabled.
+2. In Vercel, choose **Add New â†’ Project**, import the GitHub repository, and keep the project root at the repository root. Vercel detects Vite; use `pnpm run build` as the build command and `dist` as the output directory. The committed `pnpm-lock.yaml` lets Vercel select pnpm for dependency installation.
+3. In **Project Settings â†’ Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for Production and Preview (and Development if desired). These must be the project URL and public publishable/anon key; do not add a service-role key. Redeploy after changing environment variables because Vite embeds public `VITE_` values into the build.
+4. In Supabase **Authentication â†’ URL Configuration**, set the Site URL to the production Vercel domain and add the production domain plus any preview domains you will use to the allowed redirect URLs. Keep Email enabled.
 5. Deploy. `/` opens the dashboard after login and `/tasks` opens the task list. `vercel.json` rewrites `/tasks` to the Vite entry document, while the app reads the path and restores the correct view after refresh.
 
 Before sharing a deployment, verify both the production deployment's `/` and `/tasks` URLs and sign in with a test account. Vercel variables are configured in the project dashboard; they are not committed to this repository.
